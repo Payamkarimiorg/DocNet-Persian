@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="DTOs\About\AboutViewModel.cs" />
+    <Compile Remove="DTOs\Appointment\AppointmentViewModel.cs" />
+    <Compile Remove="DTOs\DoctorReservation\CalendarReservationVM.cs" />
+    <Compile Remove="DTOs\DoctorReservation\DoctorReservationViewModel.cs" />
+    <Compile Remove="DTOs\DoctorReservation\NewResVM.cs" />
+    <Compile Remove="DTOs\DoctorReservation\ScheduleViewModel.cs" />
+    <Compile Remove="DTOs\Doctor\ChangeImageVM.cs" />
+    <Compile Remove="DTOs\Doctor\DoctorEditViewModel.cs" />
+    <Compile Remove="DTOs\Doctor\doctorProfileVM.cs" />
+    <Compile Remove="DTOs\Doctor\SpecialtyVM.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Authentication\NewFile1.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Http" Version="2.3.0" />
+  </ItemGroup>
+
+</Project>

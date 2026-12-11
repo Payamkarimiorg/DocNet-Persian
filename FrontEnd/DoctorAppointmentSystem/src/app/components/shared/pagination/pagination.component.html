@@ -1,0 +1,14 @@
+<div class="pagination-container" *ngIf="numberOfRecords > pageSize">
+  <ngb-pagination 
+    [collectionSize]="numberOfRecords"
+    [(page)]="pageIndex"
+    [pageSize]="pageSize"
+    [maxSize]="maxSize"
+    [rotate]="true"
+    [ellipses]="false"
+    aria-label="صفحه‌بندی"
+    (pageChange)="onPageChange($event)">
+    <ng-template ngbPaginationPrevious>قبلی</ng-template>
+	<ng-template ngbPaginationNext>بعدی</ng-template>
+  </ngb-pagination>
+</div>

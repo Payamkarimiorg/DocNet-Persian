@@ -1,0 +1,46 @@
+<div class="card-header SP-bookHeader p-1">
+    {{ DoctorReservationService.getNextDate(appointment.Day) }}
+
+</div>
+
+<div class="card-body SP-primaryText flex-column justify-content-center p-2">
+    @if ( appointment.IsAvailable)
+    {
+    <p class="mb-1">از <strong> {{ fromTime }} </strong></p>
+    <p class="mb-1">تا <strong> {{ toTime }} </strong></p>
+    }
+    @else if (!appointment.IsAvailable)
+    {
+    <p class="mb-1">همه نوبت‌ها</p>
+    <p class="mb-1">رزروشده</p>
+    }
+    @else
+    {
+    <p class="mb-1">ظرفیت تکمیل است</p>
+    <p class="mb-1">نوبت‌ها</p>
+    }
+</div>
+
+@if(this.userData.UserRole() === "doctor")
+{
+<a class="card-footer btn disabled SP-bookBTN p-1" style="width: 100%;">در این نسخه امکان رزرو نوبت برای پزشکان وجود ندارد</a>
+}
+@else
+{
+@if(appointment.IsAvailable)
+{
+@if (this.userData.UserRole() === "patient")
+{
+<button (click)="book(appointment.ResId)" class="card-footer btn SP-bookBTN p-1" style="width: 100%;">رزرو نوبت</button>
+}
+@else
+{
+<a routerLink="/login" class="card-footer btn SP-bookBTN p-1" style="width: 100%;">رزرو نوبت</a>
+}
+
+}
+@else
+{
+<a class="card-footer btn disabled SP-bookBTN p-1" style="width: 100%;">رزرو نوبت</a>
+}
+}

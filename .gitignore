@@ -1,0 +1,23 @@
+**/bin
+**/obj
+**/.vs
+/BackEnd/DoctorAppointmentsSystem/.vs/
+/BackEnd/DoctorAppointmentsSystem/DoctorAppointmentsSystem.Web/appsettings.json
+**/environment.local.ts
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+**/appsettings.*.local.json
+**/appsettings.Production.json
+**/secrets.json
+*.pfx
+*.p12
+*.key
+*.pem
+*.log
+*.bak
+*.mdf
+*.ldf

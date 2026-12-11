@@ -1,0 +1,198 @@
+<div class="container py-5" style="color: var(--primary-color)">
+  <form [formGroup]="doctorForm" (ngSubmit)="save()" class="d-flex flex-column gap-2 col-10 col-md-6 mx-auto"
+    style="padding: 100px 20px 20px; color: var(--primary-color)">
+    <h2>اطلاعات خود را وارد کنید</h2>
+    <div *ngIf="doctorForm.invalid && doctorForm.touched" class="text-danger">
+      خطاهای اطلاعات واردشده را اصلاح کنید.
+    </div>
+
+    <div class="accordion form-container" id="doctorRegisterAccordion">
+      <!-- Personal Information -->
+      <div class="accordion-item doctor-register-div">
+        <h2 class="accordion-header" id="headingPersonal">
+          <button class="accordion-button" type="button" data-bs-target="#collapsePersonal" data-bs-toggle="collapse"
+            aria-expanded="true">
+            اطلاعات فردی
+          </button>
+        </h2>
+        <div id="collapsePersonal" class="accordion-collapse collapse show" aria-labelledby="headingPersonal"
+          data-bs-parent="#doctorRegisterAccordion">
+          <div class="accordion-body d-flex flex-column gap-3 register-input-group justify-content-between">
+            <div class="row gap-1 gap-md-0">
+              <div class="col-md-6 col-sm-12">
+                <label for="firstName" class="form-label my-1">نام</label>
+                <input id="firstName" type="text" class="form-control login-form-input rounded-1"
+                  formControlName="firstName" readonly />
+              </div>
+              <div class="col-md-6 col-sm-12">
+                <label for="lastName" class="form-label my-1">نام خانوادگی</label>
+                <input id="lastName" type="text" class="form-control login-form-input rounded-1"
+                  formControlName="lastName" readonly />
+              </div>
+            </div>
+
+            <div class="row gap-1 gap-md-0">
+              <div class="col-md-6 col-sm-12">
+                <label for="gender" class="form-label">جنسیت</label>
+                <input id="gender" type="text" class="form-control login-form-input rounded-1" [value]="doctorForm.get('gender')?.value | faText"
+                  readonly />
+              </div>
+              <div class="col-md-6 col-sm-12">
+                <label for="birthDate" class="form-label">تاریخ تولد</label>
+                <input id="birthDate" type="date" class="form-control login-form-input rounded-1"
+                  formControlName="birthDate" readonly />
+                <div *ngIf="
+                    doctorForm.get('birthDate')!.invalid &&
+                    doctorForm.get('birthDate')!.touched
+                  " class="text-danger">
+                  تاریخ تولد نامعتبر است
+                </div>
+              </div>
+            </div>
+
+            <!-- <div class="mb-3 col-12 col-md-6">
+              <label for="image" class="form-label">Profile Image</label>
+              <input
+                id="image"
+                type="file"
+                class="form-control login-form-input rounded-1"
+                (change)="onFileChange($event)"
+              />
+              <div
+                *ngIf="
+                  doctorForm.get('image')!.invalid &&
+                  doctorForm.get('image')!.touched
+                "
+                class="text-danger"
+              >
+                Invalid file
+              </div>
+            </div> -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Information -->
+      <div class="accordion-item doctor-register-div">
+        <h2 class="accordion-header" id="headingContact">
+          <button class="accordion-button collapsed" type="button" data-bs-target="#collapseContact"
+            data-bs-toggle="collapse" aria-expanded="false" (click)="initMap()">
+            اطلاعات تماس
+          </button>
+        </h2>
+        <div id="collapseContact" class="accordion-collapse collapse" aria-labelledby="headingContact"
+          data-bs-parent="#doctorRegisterAccordion">
+          <div class="accordion-body d-flex flex-column gap-3 register-input-group justify-content-between">
+            <div class="row gap-1 gap-md-0">
+              <div class="col-md-6 col-sm-12">
+                <label for="email" class="form-label">ایمیل</label>
+                <input id="email" type="email" class="form-control login-form-input rounded-1" formControlName="email"
+                  readonly />
+              </div>
+              <div class="col-md-6 col-sm-12">
+                <label for="phoneNumber" class="form-label">شماره تلفن</label>
+                <input id="phoneNumber login-form-input rounded-1" type="text" class="form-control"
+                  formControlName="phoneNumber" />
+                <div *ngIf="
+                    doctorForm.get('phoneNumber')!.invalid &&
+                    doctorForm.get('phoneNumber')!.touched
+                  " class="text-danger">
+                  شماره تلفن نامعتبر است
+                </div>
+              </div>
+            </div>
+
+            <div class="row gap-1 gap-md-0">
+              <div class="col-md-6 col-sm-12">
+                <label for="governorate" class="form-label">استان</label>
+                <select id="governorate" class="form-select" formControlName="governorate">
+                  <option value="0" selected disabled>انتخاب استان</option>
+                  @for(governorate of governorates; track $index)
+                  {
+                  <option value="{{ (governorate) | faText }}">{{ (governorate) | faText }}</option>
+                  }
+                </select>
+                <div *ngIf="
+                    doctorForm.get('governorate')!.invalid &&
+                    doctorForm.get('governorate')!.touched
+                  " class="text-danger">
+                  استان را انتخاب کنید
+                </div>
+              </div>
+              <div class="col-md-6 col-sm-12">
+                <label for="address" class="form-label">نشانی</label>
+                <input id="address" type="text" class="form-control login-form-input rounded-1"
+                  formControlName="address" />
+                <div *ngIf="
+                    doctorForm.get('address')!.invalid &&
+                    doctorForm.get('address')!.touched
+                  " class="text-danger">
+                  نشانی الزامی است
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-column align-items-center justify-content-evenly">
+              <p class="align-self-start">انتخاب موقعیت روی نقشه</p>
+              <button type="button" class="btn btn-primary mb-3login-submit " (click)="pickLocation()">
+                تشخیص خودکار موقعیت با اجازه شما
+              </button>
+              <!-- <div #mapContainer id="map" style="height: 300px; width: 100%;"></div> -->
+              <div id="map" style="height: 300px; width: 100%;" leaflet [leafletOptions]="options" *ngIf="isMapInitialized" (leafletMapReady)="onMapReady($event)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Professional Details -->
+      <div class="accordion-item  doctor-register-div">
+        <h2 class="accordion-header" id="headingProfessional">
+          <button class="accordion-button collapsed" type="button" data-bs-target="#collapseProfessional"
+            data-bs-toggle="collapse" aria-expanded="false">
+            اطلاعات حرفه‌ای
+          </button>
+        </h2>
+        <div id="collapseProfessional" class="accordion-collapse collapse" aria-labelledby="headingProfessional"
+          data-bs-parent="#doctorRegisterAccordion">
+          <div class="accordion-body d-flex flex-column gap-3 register-input-group justify-content-between">
+            <div class="mb-3">
+              <label for="specialty" class="form-label">تخصص</label>
+              <input id="specialty" type="text" class="form-control login-form-input rounded-1"
+                [value]="doctorForm.get('specialty')?.value | faText" readonly />
+            </div>
+            <div class="row gap-2 gap-md-0">
+              <div class="col-md-6 col-sm-12">
+                <label for="fees" class="form-label">هزینه ویزیت</label>
+                <input id="fees" type="number" class="form-control login-form-input rounded-1" formControlName="fees" />
+                <div *ngIf="doctorForm.get('fees')!.invalid && doctorForm.get('fees')!.touched" class="text-danger">
+                  مبلغ ویزیت نامعتبر است
+                </div>
+              </div>
+              <div class="col-md-6 col-sm-12">
+                <label for="waitingTime" class="form-label">زمان انتظار</label>
+                <input id="waitingTime" type="number" class="form-control login-form-input rounded-1"
+                  formControlName="waitingTime" />
+                <div *ngIf="
+                    doctorForm.get('waitingTime')!.invalid &&
+                    doctorForm.get('waitingTime')!.touched
+                  " class="text-danger">
+                  زمان انتظار نامعتبر است
+                </div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="about" class="form-label">درباره ما</label>
+              <textarea id="about" class="form-control  login-form-input rounded-1" formControlName="about"></textarea>
+              <div *ngIf="doctorForm.get('about')!.invalid && doctorForm.get('about')!.touched" class="text-danger">
+                معرفی پزشک الزامی است
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="d-flex justify-content-center mt-3">
+      <input type="submit" class="btn w-50 login-submit mb-3" [disabled]="doctorForm.invalid" value="ذخیره تغییرات" />
+    </div>
+  </form>
+</div>

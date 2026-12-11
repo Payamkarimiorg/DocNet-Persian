@@ -1,0 +1,57 @@
+<div id="patient-tab-2" class="row w-75 patient-appointments-container mx-auto shadow-sm rounded-4"
+  style="margin-bottom: 16px;">
+  <swiper-container class="w-100 h-100 p-3 mx-auto position-relative" pagination="true" pagination-clickable="true"
+    slides-per-view="1" grid-rows="2" space-between="40">
+    @if (appointments != null && appointments.length != 0)
+    {
+    @for(appointment of appointments; track $index)
+    {
+    <swiper-slide class="patient-appointment-card bg-white rounded-3" data-aos="fade-left">
+      <div class="w-100 overflow-hidden d-flex gap-3 align-items-center position-relative p-3">
+        <div class="w-75 patient-appointment-card-content d-flex flex-column flex-wrap justify-content-between">
+          <div class="d-flex flex-column">
+            <h5 class="mb-1">{{ appointment?.patient}}</h5>
+          </div>
+          <ul class="list-unstyled list-group d-flex flex-wrap justify-content-between mt-2"
+            *ngIf="appointment.documentUrls !== null && appointment.documentUrls">
+            <li *ngFor="let file of appointment.documentUrls.split('||')"
+              class="mb-2 list-group-item d-flex justify-content-between align-items-center">
+              <i class="fas fa-file-alt me-1"></i> <a
+                [href]="`${apiOrigin}/uploads/${file.split('.')[1] === 'pdf' ? 'documents' : 'images'}/` + file"
+                target="_blank">{{ file.length > 20 ? file.split('.')[0].slice(0, 20) + '...' + file.split('.')[1] :
+                file }}</a>
+            </li>
+          </ul>
+          <div class="d-flex flex-column" *ngIf="appointment.documentUrls == null">
+            <p class="text-muted mb-1">فایلی پیوست نشده است</p>
+          </div>
+          <div class="col-12" *ngIf="this.isPast">
+            <div
+              *ngIf="appointment.prescriptionUrl != null && appointment.prescriptionUrl !== null">
+              <a [href]="`${apiOrigin}/uploads/${appointment.prescriptionUrl.split('.')[1] === 'pdf' ? 'documents' : 'images'}/` + appointment?.prescriptionUrl"
+                target="_blank" class="text-decoration-none">
+                <i class="fas fa-file-alt me-1"></i> نسخه پزشکی
+              </a>
+              <i class="fa-times" style="cursor: pointer; color: red; margin-left: 10px;"
+                title="حذف نسخه" (click)="onDeletePrescription(appointment.id)">حذف</i>
+            </div>
+            <div class="d-flex flex-column mt-2" *ngIf="appointment.prescriptionUrl == null">
+              <label for="medicalFiles" class="form-label mb-2">پیوست نسخه پزشکی (PDF، JPG، PNG، JPEG؛ کمتر از ۵ مگابایت)</label>
+              <input id="medicalFiles" type="file" class="form-control mb-2"
+                (change)="onFileSelected($event, appointment)" [accept]="acceptedFileTypes" />
+              <div *ngIf="fileErrors" class="text-danger mb-2 mt-1">
+                <p *ngFor="let error of fileErrors">{{ (error) | faText }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </swiper-slide>
+    }
+    }
+    @else if (loading == false)
+    {
+    <h2 class="text-center mt-5">هنوز نوبتی رزرو نشده است</h2>
+    }
+  </swiper-container>
+</div>

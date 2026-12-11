@@ -1,0 +1,59 @@
+ html,
+    body {
+      position: relative;
+      height: 1000px;
+    }
+
+    body {
+      background: #eee;
+      font-family: Helvetica Neue, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      color: #000;
+      margin: 0;
+      padding: 0;
+    }
+
+    swiper-container {
+      width: 100%;
+      height: 100%;
+    }
+
+    swiper-slide {
+      text-align: center;
+      font-size: 18px;
+      background: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    swiper-slide img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .box { 
+width: 400px;
+height: 200px; 
+background: #202746;
+color: #979db4; border:5px solid #fff;
+box-shadow:0px 0px 3px #202746;
+margin:10vh 2vh;
+text-transform: uppercase;
+display: inline-flex;
+justify-content: center;
+align-items: center;
+
+}
+    
+
+    .login-social-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    color: var(--primary-color);
+    border: 1px solid var(--secondary-color);
+    background-color: #fff;
+}

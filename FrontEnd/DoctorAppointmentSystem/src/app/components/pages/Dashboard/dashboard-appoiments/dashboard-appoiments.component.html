@@ -1,0 +1,48 @@
+<div class="appointments-view" *ngIf="data">
+      <div class="chart-container">
+        <h3>توزیع وضعیت نوبت‌ها</h3>
+        <div class="chart-placeholder">
+          <canvas baseChart 
+                [data]="barChartData"
+                [options]="barChartOptions"
+                [plugins]="barChartPlugins"
+                [legend]="barChartLegend"
+                [type]="'bar'">
+          </canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>نوبت‌های اخیر</h3>
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>بیمار</th>
+                <th>پزشک</th>
+                <th>تاریخ</th>
+                <th>ساعت</th>
+                <th>وضعیت</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let appointment of data.recentAppointments">
+                <td>{{ appointment.patient }}</td>
+                <td>{{ appointment.doctor }}</td>
+                <td>{{ appointment.date }}</td>
+                <td>{{ appointment.time }}</td>
+                <td>
+                  <span class="status-badge" 
+                        [class.completed]="appointment.status === 'Completed'"
+                        [class.scheduled]="appointment.status === 'Pending'"
+                        [class.cancelled]="appointment.status === 'Cancelled'"
+                        [class.rescheduled]="appointment.status === 'Rescheduled'">
+                    {{ (appointment.status) | faText }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>

@@ -1,0 +1,55 @@
+<div class="mobile-view desktop-view">
+  <img [src]="apiOrigin + '/uploads/images/' + appointment?.doctorImagePath" alt="تصویر پزشک"
+    class=" appointment-doctor-image rounded-circle object-fit-cover m-2" />
+  <div class="w-75 patient-appointment-card-content d-flex flex-wrap justify-content-between">
+    <div class="d-flex flex-column">
+      <h5 class="mb-1">دکتر {{ appointment?.doctor }}</h5>
+      <p class="text-muted mb-1">{{ (appointment?.specialty) | faText }}</p>
+    </div>
+    <div class="d-flex flex-column">
+      <div class="patient-appointment-details">
+        <i class="fas fa-map-marker-alt me-1"></i>
+        {{ (appointment?.governorate) | faText }} {{appointment?.location }}
+      </div>
+      <div [ngClass]="{'text-danger': isPast}" class="patient-appointment-details mt-sm-2 mb-3">
+        <i class="far fa-calendar-alt me-1"></i>
+        {{ appointment?.startTime | date: 'd MMMM yyyy \'ساعت\' h:mm a' }}
+        تا {{ appointment?.endTime | date: 'h:mm a' }}
+      </div>
+    </div>
+    <div class="col-12" *ngIf="!isPast && appointment?.documentUrls == null || appointment?.documentUrls != null && documentCounter(appointment?.documentUrls) < 3">
+      <label for="medicalFiles" class="form-label mb-2">پیوست مدارک پزشکی (PDF، JPG، PNG، JPEG؛ کمتر از ۵ مگابایت)</label>
+      <input id="medicalFiles" type="file" class="form-control mb-2" (change)="onFileSelected($event)"
+        [accept]="acceptedFileTypes" />
+      <small class="form-text text-muted mb-2">حداکثر ۳ فایل می‌توانید پیوست کنید؛ هر بار یک فایل بارگذاری کنید.</small>
+      <div *ngIf="fileErrors" class="text-danger mb-2 mt-1">
+        <p *ngFor="let error of fileErrors">{{ (error) | faText }}</p>
+      </div>
+    </div>
+    <ul class="list-unstyled list-group d-flex flex-wrap justify-content-between mt-2 col-12"
+      *ngIf="appointment?.documentUrls != null && appointment?.documentUrls">
+      <li *ngFor="let file of appointment?.documentUrls?.split('||')"
+        class="mb-2 list-group-item d-flex justify-content-between align-items-center">
+        <i class="fas fa-file-alt me-1"></i> <a
+          [href]="`${apiOrigin}/uploads/${file.split('.')[1] === 'pdf' ? 'documents' : 'images'}/` + file"
+          target="_blank">{{ file.length > 20 ? file.split('.')[0].slice(0, 20) + '...' + file.split('.')[1] :
+          file }}</a>
+          <i class="fa-times" style="cursor: pointer; color: red; margin-left: 10px;"
+                title="حذف نسخه" (click)="onDeleteDocument(appointment?.id, file)">حذف</i>
+      </li>
+    </ul>
+    <div *ngIf="isPast && appointment?.prescriptionUrl != null && appointment?.prescriptionUrl !== null"
+      class="mb-2 list-group-item d-flex justify-content-between align-items-center">
+      <i class="fas fa-file-alt me-1"></i>
+      <a [href]="`${apiOrigin}/uploads/${getPath(appointment)}/` + appointment?.prescriptionUrl"
+        target="_blank">
+        نسخه پزشکی
+      </a>
+    </div>
+  </div>
+  <div class="position-absolute bottom-0 end-0 p-3">
+    <button *ngIf="isPast" (click)="onAddReview(appointment)" class="btn btn-primary review-btn SP-bookBTN">ثبت نظر</button>
+  </div>
+  <i *ngIf="!isPast" class="fas fa-times appointment-cancel-icon position-absolute" title="لغو نوبت"
+    (click)="onCancel()"></i>
+</div>

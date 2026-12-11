@@ -1,0 +1,125 @@
+.notifications-wrapper {
+  z-index: 1050;
+  display: inline-block;
+
+  .notif-toggle-btn {
+    position: relative;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.5rem;
+    color: #fff;
+    padding: 0.5rem;
+
+    .badge {
+      position: absolute;
+      top: 0.2rem;
+      right: 0.2rem;
+      background: red;
+      color: white;
+      border-radius: 50%;
+      font-size: 0.7rem;
+      min-width: 1.2rem;
+      height: 1.2rem;
+      line-height: 1.2rem;
+      text-align: center;
+    }
+  }
+
+  .notif-panel {
+    position: absolute;
+    right: 1rem;
+    top: 3.5rem;
+    width: 300px;
+    max-height: 400px;
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 1000;
+    @media screen and (max-width: 768px) {
+      right: -1rem;
+    }
+
+    .panel-header {
+      padding: 0.75rem 1rem;
+      font-size: 18px;
+      font-weight: bold;
+      border-bottom: 1px solid #eee;
+      background: #f7f7f7;
+    }
+
+    .panel-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      flex: 1;
+
+      li {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #eee;
+        background: #fff;
+        cursor: pointer;
+        transition: background 0.2s;
+
+        &.unread {
+          background: #eef6ff;
+        }
+
+        &:hover {
+          background: #f0f0f0;
+        }
+
+        .notif-item {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          padding: 16px;
+          border-bottom: 1px solid #e0e0e0;
+          :last-child {
+            border-bottom: none;
+          }
+
+          .notif-title {
+            font-weight: bold;
+            font-size: 15px;
+            color: #222;
+          }
+
+          .notif-time {
+            font-size: 0.75rem;
+            color: #999;
+          }
+        }
+
+        .notif-body {
+          margin-top: 5px;
+          font-size: 0.9rem;
+          color: #333;
+        }
+      }
+    }
+
+    .show-more-btn {
+      padding: 12px;
+      border: none;
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+      transition: background 0.2s;
+
+      &:hover {
+        background: #0056b3;
+      }
+    }
+  }
+}

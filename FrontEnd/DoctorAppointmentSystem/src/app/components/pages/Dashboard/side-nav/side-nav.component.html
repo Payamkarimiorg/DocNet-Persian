@@ -1,0 +1,16 @@
+<div class="dashboard-sidebar" [class.collapsed]="collapsed">
+  <div class="sidebar-header">
+    <h1>
+      <a routerLink="/home" class="nav-text-icon">داک‌نت</a>
+    </h1>
+    <p *ngIf="!collapsed">پنل مدیریت</p>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button *ngFor="let item of menuItems" (click)="onMenuClick(item.id)" [class.active]="activeSection === item.id"
+      [attr.title]="collapsed ? item.label : null">
+      <i class="{{ item.icon }}"></i>
+      <span *ngIf="!collapsed">{{ (item.label) | faText }}</span>
+    </button>
+  </nav>
+</div>

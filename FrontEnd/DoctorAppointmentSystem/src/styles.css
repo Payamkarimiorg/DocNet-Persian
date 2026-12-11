@@ -1,0 +1,131 @@
+:root {
+    --primary-color: #004085;
+    --primary-color-rgb: 0, 64, 133;
+    --secondary-color: #B3E5FC;
+    --secondary-color-rgb: 179, 229, 252;
+    --accent-color: #F8F9FA;
+    --accent-color-rgb: 248, 249, 250;
+}
+
+body {
+    font-family: "Montserrat", sans-serif;
+}
+
+html {
+    scrollbar-color: var(--primary-color) var(--accent-color);
+}
+
+.form-container .login-form-input {
+    display: block;
+    width: 100%;
+    outline: none;
+    border: 1px solid var(--secondary-color);
+    padding: 5px 10px;
+    border-radius: 10px !important;
+}
+
+.login-submit {
+    background-color: var(--primary-color);
+    color: var(--accent-color);
+}
+
+.login-submit:hover {
+    background-color: transparent;
+    border: 1px solid var(--primary-color);
+}
+
+.SP-bookBTN {
+    background-color: var(--primary-color);
+    color: var(--accent-color);
+    border-color: var(--primary-color);
+    font-weight: bold;
+}
+
+.SP-bookBTN:hover {
+    color: var(--primary-color);
+    background-color: var(--accent-color);
+    border-color: var(--primary-color);
+}
+
+/* SITE.CSS */
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    /* margin-bottom: 60px; */
+}
+
+.form-floating>.form-control-plaintext::placeholder,
+.form-floating>.form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating>.form-control-plaintext:focus::placeholder,
+.form-floating>.form-control:focus::placeholder {
+    text-align: start;
+}
+
+.noUi-connect {
+    background: var(--primary-color);
+}
+
+.noUi-target.noUi-horizontal .noUi-tooltip {
+    background-color: var(--primary-color);
+}
+
+/* Persian typography and bidirectional layout */
+html[dir="rtl"] #MainNav .nav-link { white-space: nowrap; }
+@media (min-width: 992px) {
+  html[dir="rtl"] #MainNav li.nav-item { width: auto; overflow: visible; }
+  html[dir="rtl"] #MainNav .navbar-nav { gap: 1.25rem !important; }
+  html[dir="rtl"] #MainNav .nav-link { font-size: 1rem; }
+}
+html[dir="rtl"] button.fab { font-family: "Font Awesome 6 Brands"; font-weight: 400; }
+html[dir="rtl"] button.fas, html[dir="rtl"] button.fa-solid { font-family: "Font Awesome 6 Free"; font-weight: 900; }
+:root { --mat-sys-body-large-font: Tahoma; --mat-sys-body-medium-font: Tahoma; --mat-sys-title-large-font: Tahoma; }
+html[dir="rtl"] body { font-family: Tahoma, "Segoe UI", sans-serif; line-height: 1.8; text-align: start; }
+html[dir="rtl"] button, html[dir="rtl"] input, html[dir="rtl"] select, html[dir="rtl"] textarea,
+html[dir="rtl"] .mat-mdc-dialog-container, html[dir="rtl"] .swal2-popup { font-family: Tahoma, "Segoe UI", sans-serif; }
+html[dir="rtl"] .cdk-overlay-container, html[dir="rtl"] .swal2-popup, html[dir="rtl"] .toast-container { direction: rtl; }
+html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="tel"], html[dir="rtl"] input[type="password"],
+html[dir="rtl"] input[type="date"], html[dir="rtl"] input[type="time"], html[dir="rtl"] a[href^="tel:"], html[dir="rtl"] a[href^="mailto:"] { direction: ltr; text-align: left; unicode-bidi: isolate; }
+html[dir="rtl"] .leaflet-container { direction: ltr; }
+html[dir="rtl"] .leaflet-popup-content { direction: rtl; text-align: start; }
+html[dir="rtl"] .toast-container .ngx-toastr { text-align: right; padding: 15px 50px 15px 15px; background-position: right 15px center; }
+html[dir="rtl"] .swal2-title { line-height: 1.8; }
+html[dir="rtl"] .notif-panel { right: auto !important; left: 1rem; max-width: calc(100vw - 2rem); }
+html[dir="rtl"] .calendar-controls mat-icon { transform: scaleX(-1); }
+html[dir="rtl"] .noUi-horizontal { direction: ltr; }
+html[dir="rtl"] .home-hero { position: relative; display: flex; align-items: center; min-height: 580px; padding: 140px 0 90px; color: white; background: radial-gradient(ellipse at 12% 35%, #3389a3 0%, transparent 52%), linear-gradient(120deg, #003565, #004085); }
+html[dir="rtl"] .home-hero-content { position: relative; }
+html[dir="rtl"] .hero-eyebrow { color: #b3e5fc; font-size: 1rem; margin-bottom: 20px; }
+html[dir="rtl"] .home-hero h1 { font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.7; font-weight: 700; }
+html[dir="rtl"] .hero-description { max-width: 620px; font-size: 1.1rem; margin: 20px 0 30px; color: #e4f4ff; }
+html[dir="rtl"] .home-hero .btn { border-radius: 12px; padding: 12px 24px; color: #004085; }
+@media (max-width: 767px) {
+  html[dir="rtl"] .home-hero { min-height: 510px; padding: 120px 20px 60px; }
+  html[dir="rtl"] .home .head p { width: 90% !important; }
+  html[dir="rtl"] #MainNav .container-fluid { padding-inline: 1rem !important; }
+  html[dir="rtl"] .form-container, html[dir="rtl"] .login-container { max-width: 100%; }
+}

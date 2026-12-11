@@ -1,0 +1,56 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">افزودن تخصص جدید</h4>
+        </div>
+        
+        <div class="card-body">
+          <form [formGroup]="itemForm" (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+              <label for="name" class="form-label">نام</label>
+              <input type="text" class="form-control" id="name" 
+                     formControlName="name" 
+                     [class.is-invalid]="name.invalid && (name.dirty || name.touched)"
+                     required>
+              <div class="invalid-feedback" *ngIf="name.errors?.['required']">
+                نام الزامی است
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="description" class="form-label">توضیحات</label>
+              <textarea class="form-control" id="description" rows="3"
+                        formControlName="description"></textarea>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label">تصویر</label>
+              <div class="input-group">
+                <input type="file" class="form-control" 
+                       (change)="onFileSelected($event)"
+                       accept="image/*">
+              </div>
+              
+              <div class="mt-3" *ngIf="imagePreview">
+                <img [src]="imagePreview" class="img-thumbnail preview-image">
+                <button type="button" class="btn btn-sm btn-danger ms-2" 
+                        (click)="removeImage()">
+                  حذف
+                </button>
+              </div>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary" 
+                      [disabled]="!itemForm.valid">
+                ارسال
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

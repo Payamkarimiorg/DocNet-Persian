@@ -1,0 +1,328 @@
+<div class="container  d-flex justify-content-center align-items-center">
+    <div class="card p-4 shadow-lg SP-card col-10 col-md-6 mx-auto"
+        style="padding: 100px 20px 20px; color: var(--primary-color) ; ">
+
+        <h2 class="custom-container">اطلاعات خود را وارد کنید</h2>
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" enctype="multipart/form-data"
+            class="custom-containerr">
+            <div class="accordion form-container" id="doctorRegisterAccordion">
+
+                <!-- Personal Information -->
+                <div class="accordion-item doctor-register-div">
+                    <h2 class="accordion-header" id="headingPersonal">
+                        <button class="accordion-button" type="button">
+                            اطلاعات فردی
+                        </button>
+                    </h2>
+                    <div id="collapsePersonal" class="accordion-collapse show">
+                        <div
+                            class="accordion-body register-input-group d-flex flex-column gap-3 justify-content-between">
+                            <div class="row gap-1 gap-md-0">
+                                <div class="col-md-6 col-sm-12">
+                                    <label class="my-1 ">نام</label>
+                                    <input formControlName="firstName" class="login-form-input rounded-1" />
+                                    @if (registerForm.get('firstName')?.invalid &&
+                                    registerForm.get('firstName')?.touched) {
+                                    <span class="text-danger">نام الزامی است</span>
+                                    }
+                                </div>
+                                <div class="col-md-6 col-sm-12">
+                                    <label class="my-1">نام خانوادگی</label>
+                                    <input formControlName="lastName" class="login-form-input rounded-1" />
+                                    @if (registerForm.get('lastName')?.invalid && registerForm.get('lastName')?.touched)
+                                    {
+                                    <span class="text-danger">نام خانوادگی الزامی است</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="row gap-1 gap-md-0">
+                                <div class="col-md-6 col-sm-12">
+
+                                    <label>جنسیت</label>
+                                    <select formControlName="gender" class="login-form-input rounded-1 form-select">
+                                        <option [ngValue]="null" disabled>انتخاب جنسیت</option>
+                                        <!-- 
+                                                                                Renders:
+                                                                                <option value="0">Male</option>
+                                                                                <option value="1">Female</option>
+                                                                              -->
+                                        <option *ngFor="let opt of genderOptions" [ngValue]="opt.value">
+                                            {{ (opt.label) | faText }}
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <!-- <div class="col-md-6 col-sm-12">
+                                    <label>Gender</label>
+                                    <select formControlName="gender" class="login-form-input rounded-1 form-select">
+                                        <option [ngValue]="null" disabled>Select Gender</option>
+                                        <option *ngFor="let genderOption of genderOptions" [value]="genderOption.value">
+                                            {{ (genderOption.label) | faText }}
+                                        </option>
+                                    </select>
+                                    @if (registerForm.get('gender')?.invalid && registerForm.get('gender')?.touched) {
+                                    <span class="text-danger">Gender is required</span>
+                                    }                            </div> -->
+                                <div class="col-md-6 col-sm-12">
+                                    <label>تاریخ تولد</label>
+                                    <input formControlName="birthDate" class="login-form-input rounded-1 form-control"
+                                        type="date" />
+                                    @if (registerForm.get('birthDate')?.invalid &&
+                                    registerForm.get('birthDate')?.touched) {
+                                    <span class="text-danger">تاریخ تولد الزامی است</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="mb-3 col-12 col-md-6">
+                                <label class="form-label">تصویر پروفایل</label>
+                                <input type="file" name="Image" (change)="onFileChange($event)"
+                                    class="login-form-input rounded-1 form-control"
+                                    accept=".jpg,.jpeg,.png,.gif,.bmp,.webp,.svg" />
+
+                                <!-- Selected file info -->
+                                <div *ngIf="selectedFileName" class="mt-2 small text-muted">
+                                    انتخاب‌شده: {{ selectedFileName }} ({{ selectedFileSize }})
+                                </div>
+
+                                <!-- Validation Error Messages -->
+                                <div *ngIf="registerForm.get('Image')?.invalid && (registerForm.get('Image')?.touched || registerForm.get('Image')?.dirty)"
+                                    class="text-danger mt-2 small">
+
+                                    <div *ngIf="registerForm.get('Image')?.errors?.['required']">
+                                        تصویر پروفایل الزامی است
+                                    </div>
+
+                                    <div *ngIf="registerForm.get('Image')?.errors?.['maxFileSize']">
+                                        حجم تصویر باید کمتر از {{
+                                        registerForm.get('Image')?.errors?.['maxFileSize'].requiredSize }}باشد. حجم فعلی: {{ registerForm.get('Image')?.errors?.['maxFileSize'].actualSize
+                                        }}
+                                    </div>
+
+                                    <div *ngIf="registerForm.get('Image')?.errors?.['fileType']">
+                                        فقط فایل‌های JPG، JPEG، PNG، GIF، BMP، WEBP و SVG مجاز هستند
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="accordion-item doctor-register-div">
+                    <h2 class="accordion-header" id="headingContact">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" (click)="initMap()"
+                            data-bs-target="#collapseContact">
+                            اطلاعات تماس
+                        </button>
+                    </h2>
+                    <div id="collapseContact" class="accordion-collapse collapse"
+                        data-bs-parent="#doctorRegisterAccordion">
+                        <div
+                            class="accordion-body register-input-group d-flex flex-column gap-3 justify-content-between">
+                            <div class="row gap-1 gap-md-0">
+                                <div class="col-md-6 col-sm-12">
+                                    <label>ایمیل</label>
+                                    <input formControlName="email" class="login-form-input rounded-1 form-control" />
+                                    @if (registerForm.get('email')?.invalid && registerForm.get('email')?.touched) {
+                                    <span class="text-danger">ایمیل معتبر وارد کنید</span>
+                                    }
+                                </div>
+                                <div class="col-md-6 col-sm-12">
+                                    <label>شماره تلفن</label>
+                                    <input formControlName="phoneNumber"
+                                        class="login-form-input rounded-1 form-control" />
+                                    @if (registerForm.get('phoneNumber')?.invalid &&
+                                    registerForm.get('phoneNumber')?.touched) {
+                                    <span class="text-danger">شماره تلفن الزامی است</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="row gap-1 gap-md-0">
+                                <div class="col-md-6 col-sm-12">
+                                    <label>استان</label>
+                                    <select formControlName="governorate"
+                                        class="login-form-input rounded-1 form-select">
+                                        <option [ngValue]="null" disabled>انتخاب استان</option>
+                                        <option *ngFor="let gov of governorateOptions" [value]="gov.value">{{ (gov.label) | faText }}</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 col-sm-12">
+                                    <label>نشانی</label>
+                                    <input formControlName="address" class="login-form-input rounded-1 form-control" />
+                                    @if (registerForm.get('address')?.invalid && registerForm.get('address')?.touched) {
+                                    <span class="text-danger">نشانی الزامی است</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="d-flex flex-column justify-content-evenly align-items-center">
+                                <p class="align-self-start">انتخاب موقعیت روی نقشه</p>
+                                <button type="button" (click)="pickLocation()" class="btn login-submit mb-3">
+                                    تشخیص خودکار موقعیت با اجازه شما
+                                </button>
+                                <!-- <div #mapContainer id="map" style="height: 300px; width: 100%;"></div> -->
+                                <div id="map" style="height: 300px; width: 100%;" leaflet [leafletOptions]="options"
+                                    *ngIf="isMapInitialized" (leafletMapReady)="onMapReady($event)"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Credentials -->
+                <div class="accordion-item doctor-register-div">
+                    <h2 class="accordion-header" id="headingCredentials">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#collapseCredentials">
+                            اطلاعات حساب کاربری
+                        </button>
+                    </h2>
+                    <div id="collapseCredentials" class="accordion-collapse collapse"
+                        data-bs-parent="#doctorRegisterAccordion">
+                        <div class="accordion-body">
+                            <div class="mb-3">
+                                <label class="form-label SP-primaryText">رمز عبور</label>
+                                <div class="input-group">
+                                    <input formControlName="password"
+                                        [type]="showPassword.password ? 'text' : 'password'"
+                                        class="login-pass form-control">
+                                    <button type="button" class="btn SP-toggle-password"
+                                        (click)="togglePasswordVisibility('password')">
+                                        <i class="fas" [class.fa-eye]="!showPassword.password"
+                                            [class.fa-eye-slash]="showPassword.password"></i>
+                                    </button>
+                                </div>
+                                @if (registerForm.get('password')?.invalid && registerForm.get('password')?.touched) {
+                                <span class="text-danger">
+                                    @if (registerForm.get('password')?.errors?.['required']) {
+                                    <div>رمز عبور الزامی است</div>
+                                    }
+                                    @if (registerForm.get('password')?.errors?.['minlength']) {
+                                    <div>حداقل ۸ نویسه وارد کنید</div>
+                                    }
+                                    @if (registerForm.get('password')?.errors?.['pattern']) {
+                                    <div>شامل حرف بزرگ انگلیسی، عدد و نشانه باشد</div>
+                                    }
+                                </span>
+                                }
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label SP-primaryText">تکرار رمز عبور</label>
+                                <div class="input-group">
+                                    <input formControlName="confirmPassword"
+                                        [type]="showPassword.confirmPassword ? 'text' : 'password'"
+                                        class="login-pass form-control">
+                                    <button type="button" class="btn SP-toggle-password"
+                                        (click)="togglePasswordVisibility('confirmPassword')">
+                                        <i class="fas" [class.fa-eye]="!showPassword.confirmPassword"
+                                            [class.fa-eye-slash]="showPassword.confirmPassword"></i>
+                                    </button>
+                                </div>
+                                @if (registerForm.get('confirmPassword')?.invalid &&
+                                registerForm.get('confirmPassword')?.touched) {
+                                <span class="text-danger">
+                                    @if (registerForm.get('confirmPassword')?.errors?.['required']) {
+                                    <div>تکرار رمز عبور الزامی است</div>
+                                    }
+                                    @if (registerForm.get('confirmPassword')?.errors?.['mismatch']) {
+                                    <div>رمزهای عبور یکسان نیستند</div>
+                                    }
+                                </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Professional Details -->
+                <div class="accordion-item doctor-register-div">
+                    <h2 class="accordion-header" id="headingProfessional">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#collapseProfessional">
+                            اطلاعات حرفه‌ای
+                        </button>
+                    </h2>
+                    <div id="collapseProfessional" class="accordion-collapse collapse"
+                        data-bs-parent="#doctorRegisterAccordion">
+                        <div
+                            class="accordion-body register-input-group d-flex flex-column gap-3 justify-content-between">
+                            <div class="mb-3">
+                                <label>تخصص</label>
+                                <select formControlName="specialtyID" class="login-form-input rounded-1 form-select">
+                                    <option [ngValue]="null" disabled>انتخاب تخصص</option>
+                                    <option *ngFor="let spec of specialties" [value]="spec.id">{{ (spec.name) | faText }}</option>
+                                </select>
+                                @if (registerForm.get('specialtyID')?.invalid &&
+                                registerForm.get('specialtyID')?.touched) {
+                                <span class="text-danger">تخصص الزامی است</span>
+                                }
+                            </div>
+                            <div class="row gap-2 gap-md-0">
+                                <div class="col-md-6 col-sm-12">
+                                    <label>هزینه ویزیت</label>
+                                    <input formControlName="fees" class="login-form-input rounded-1 form-control" />
+                                    <!-- @if (registerForm.get('fees')?.invalid && registerForm.get('fees')?.touched) {
+                                    <span class="text-danger">Valid fee amount is required</span>
+                                    } -->
+                                    @if (registerForm.get('fees')?.invalid && registerForm.get('fees')?.touched) {
+                                    <span class="text-danger">
+                                        @if (registerForm.get('fees')?.errors?.['required']) {
+                                        <div>هزینه ویزیت الزامی است</div>
+                                        }
+                                        @if (registerForm.get('fees')?.errors?.['min']) {
+                                        <div>هزینه ویزیت باید مثبت باشد</div>
+                                        }
+                                    </span> }
+                                </div>
+                                <div class="col-md-6 col-sm-12">
+                                    <label>زمان انتظار (دقیقه)</label>
+                                    <input formControlName="waitingTime"
+                                        class="login-form-input rounded-1 form-control" />
+                                    @if (registerForm.get('waitingTime')?.invalid &&
+                                    registerForm.get('waitingTime')?.touched) {
+                                    <span class="text-danger">
+                                        @if (registerForm.get('waitingTime')?.errors?.['required']) {
+                                        <div>زمان انتظار الزامی است</div>
+                                        }
+                                        @if (registerForm.get('waitingTime')?.errors?.['min'] ||
+                                        registerForm.get('waitingTime')?.errors?.['max']) {
+                                        <div>عددی بین ۰ تا ۶۰ دقیقه وارد کنید</div>
+                                        }
+                                    </span>
+                                    }
+
+                                    <!-- @if (registerForm.get('waitingTime')?.invalid &&
+                                    registerForm.get('waitingTime')?.touched) {
+                                    <span class="text-danger">Must be between 0-60 minutes</span>
+                                    } -->
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label>درباره ما</label>
+                                <textarea formControlName="about"
+                                    class="login-form-input rounded-1 form-control"></textarea>
+                                <!-- @if (registerForm.get('about')?.invalid && registerForm.get('about')?.touched) {
+                                                            <span class="text-danger">About section is required (max 500 chars)</span>
+                                                            } -->
+                                @if (registerForm.get('about')?.invalid && registerForm.get('about')?.touched) {
+                                <span class="text-danger">
+                                    @if (registerForm.get('about')?.errors?.['required']) {
+                                    <div>معرفی پزشک الزامی است</div>
+                                    }
+                                    @if (registerForm.get('about')?.errors?.['minlength']) {
+                                    <div>حداقل ۲۰ نویسه وارد کنید</div>
+                                    }
+                                    @if (registerForm.get('about')?.errors?.['maxlength']) {
+                                    <div>حداکثر ۵۰۰ نویسه مجاز است</div>
+                                    }
+                                </span>}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-center m-3">
+                <button type="submit" class="btn login-submit mb-3 w-50">ثبت‌نام</button>
+            </div>
+        </form>
+    </div>
+</div>

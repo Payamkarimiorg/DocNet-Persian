@@ -1,0 +1,40 @@
+<div class="dialog-content" id="reservationModal" tabindex="-1">
+  <h5 mat-dialog-title *ngIf="!data.id" class="fs-5" id="reservationModalLabel">افزودن بازه نوبت‌دهی</h5>
+  <h5 mat-dialog-title *ngIf="data.id" class="fs-5" id="reservationModalLabel">ویرایش بازه نوبت‌دهی</h5>
+  <button type="button" *ngIf="data.id" mat-flat-button class="SP-bookBTN col-12 SP-CalSubmit w-100 mb-3" (click)="openDialog()">نمایش نوبت‌ها</button>
+  <div [formGroup]="reservationForm">
+    <div mat-dialog-content>
+      <mat-form-field class="form-field">
+        <mat-label>ساعت شروع</mat-label>
+        <input matInput formControlName="startTime" type="time" />
+      </mat-form-field>
+      <mat-form-field class="form-field">
+        <mat-label>ساعت پایان</mat-label>
+        <input matInput formControlName="endTime" type="time" />
+      </mat-form-field>
+      <mat-form-field class="form-field">
+        <mat-label>ظرفیت نوبت‌ها</mat-label>
+        <input matInput formControlName="maxAppointments" type="number" min="1" max="50" />
+      </mat-form-field>
+      <div *ngIf="
+          reservationForm.errors
+        " class="error">
+        <p *ngIf="reservationForm.errors['required']">تکمیل همه بخش‌ها الزامی است.</p>
+        <p *ngIf="reservationForm.errors['min'] || reservationForm.errors['max']">ظرفیت نوبت‌ها باید بین ۱ تا ۵۰ باشد.</p>
+      </div>
+    </div>
+    <div mat-dialog-actions>
+      <button type="submit" mat-flat-button (click)="onSaveClick()" class="SP-bookBTN col-12 SP-CalSubmit w-100">
+        <span *ngIf="data.id">ویرایش نوبت</span>
+        <span *ngIf="!data.id">افزودن نوبت</span>
+      </button>
+      <button (click)="onDeleteClick()" *ngIf="data.id" mat-stroked-button
+        class="SP-deleteBTN col-12 btn btn-danger w-100 mt-3">
+        حذف
+      </button>
+      <button mat-stroked-button (click)="onNoClick()" class="SP-bookBTN col-12 w-100 btn my-3">
+        انصراف
+      </button>
+    </div>
+  </div>
+</div>

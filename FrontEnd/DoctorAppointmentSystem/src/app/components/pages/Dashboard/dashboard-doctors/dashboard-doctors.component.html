@@ -1,0 +1,63 @@
+<div class="doctors-view w-100" *ngIf="data">
+  <div class="card w-100">
+    <h3>پزشکان برتر</h3>
+    <div class="table-responsive">
+      <table class="table ">
+        <thead>
+          <tr>
+            <th>پزشک</th>
+            <th>تخصص</th>
+            <th>امتیاز</th>
+            <th>نوبت‌ها</th>
+            <th>درآمد</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let doctor of data.topDoctors">
+            <td>{{ doctor.name }}</td>
+            <td>{{ (doctor.specialty) | faText }}</td>
+            <td>{{ doctor.rating }}</td>
+            <td>{{ doctor.appointments }}</td>
+            <td>${{ doctor.revenue }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3>پزشکان در انتظار تأیید</h3>
+    <div class=" width:fit-content !important; table-responsive">
+      <table class="table width:fit-content !important;" *ngIf="data.unApprovedDoctor">
+        <thead>
+          <tr>
+            <th>شناسه</th>
+            <th>نام</th>
+            <th>تخصص</th>
+            <th>پروفایل</th>
+            <th>موقعیت</th>
+            <th>تأیید</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let doctor of data.unApprovedDoctor">
+            <td>{{ doctor.id }}</td>
+            <td>{{ doctor.name }}</td>
+            <td>{{ (doctor.specialty) | faText }}</td>
+            <!-- <td class="text-truncate text-nowrap" >{{ doctor.about.split(" ").slice(0,2).join(" ")+"..." }}</td> -->
+            <td>
+              <a [routerLink]="['/profile/doctor/'+doctor.id]" class="btn border border-1 border-primary p-2">
+                <i class="fas fa-user me-1"></i>
+              </a>
+            </td>
+            <td>{{ doctor.location }}</td>
+            <td>
+              <button class="btn btn-success" (click)="approve(doctor.id)">
+                <i class="fas fa-user-check me-1"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
