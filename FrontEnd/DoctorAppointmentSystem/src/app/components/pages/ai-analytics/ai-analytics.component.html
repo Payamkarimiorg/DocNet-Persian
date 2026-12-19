@@ -1,0 +1,83 @@
+<div class="analytics-demo" dir="rtl">
+  <header class="demo-header">
+    <div class="header-inner">
+      <a routerLink="/home" class="brand" aria-label="صفحه اصلی داک‌نت">
+        <img src="/images/MainLogo.png" alt="DocNet" width="82" height="50" />
+        <span class="brand-divider"></span><span>پنل تحلیل نوبت‌ها</span>
+      </a>
+      <div class="header-actions"><span class="demo-badge"><span></span>دموی تعاملی</span><a routerLink="/home">بازگشت به سایت <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a></div>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <div class="page-heading">
+      <div><p class="eyebrow"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> بینش بهتر، برنامه‌ریزی دقیق‌تر</p><h1>تحلیل هوشمند نوبت‌ها <span>AI</span></h1><p class="subtitle">چه زمانی شلوغ است؟ کجا ظرفیت خالی داریم؟ یک نگاه به الگوی مراجعه‌ها.</p></div>
+      <div class="sample-note"><i class="fa-solid fa-flask" aria-hidden="true"></i><div><strong>پیش‌نمایش با داده‌های نمایشی</strong><span>بدون استفاده از اطلاعات واقعی بیماران</span></div></div>
+    </div>
+
+    <section class="filters" aria-label="فیلترهای تحلیل">
+      <div class="filter-group"><label for="analytics-specialty">تخصص</label><select id="analytics-specialty" [value]="specialty" (change)="changeSpecialty($event)"><option *ngFor="let item of specialties" [value]="item.value">{{ item.label }}</option></select></div>
+      <div class="period-switch" role="group" aria-label="بازه زمانی"><button type="button" [class.active]="!nextWeek" [attr.aria-pressed]="!nextWeek" (click)="changePeriod(false)">هفته نمونه</button><button type="button" [class.active]="nextWeek" [attr.aria-pressed]="nextWeek" (click)="changePeriod(true)">هفته آینده <span>پیش‌بینی</span></button></div>
+      <span class="filter-caption"><i class="fa-regular fa-calendar" aria-hidden="true"></i>۶ روز کاری · از ۸ صبح تا ۸ شب</span>
+      <button type="button" class="analyze-button" (click)="reanalyze()" [disabled]="isAnalyzing"><i class="fa-solid fa-rotate" [class.spinning]="isAnalyzing" aria-hidden="true"></i>{{ isAnalyzing ? 'در حال تحلیل نمونه…' : 'بازتحلیل دمو' }}</button>
+    </section>
+
+    <section class="metrics" aria-label="خلاصه آمار">
+      <article class="metric"><div class="metric-top"><span>کل نوبت‌ها</span><i class="fa-regular fa-calendar-check blue" aria-hidden="true"></i></div><div class="metric-value">{{ fa(total) }}<small>نوبت</small></div><p>در {{ nextWeek ? 'پیش‌بینی هفته آینده' : 'هفته نمایشی' }}</p></article>
+      <article class="metric"><div class="metric-top"><span>ظرفیت پُرشده</span><i class="fa-solid fa-chart-simple purple" aria-hidden="true"></i></div><div class="metric-value">{{ fa(utilization) }}<small>درصد</small></div><div class="mini-progress"><span [style.width.%]="utilization"></span></div></article>
+      <article class="metric"><div class="metric-top"><span>ظرفیت خالی</span><i class="fa-regular fa-clock green" aria-hidden="true"></i></div><div class="metric-value">{{ fa(available) }}<small>نوبت</small></div><p><span class="green-text">فرصت توزیع بهتر مراجعه‌ها</span></p></article>
+      <article class="metric"><div class="metric-top"><span>انتظار تخمینی</span><i class="fa-solid fa-hourglass-half amber" aria-hidden="true"></i></div><div class="metric-value">{{ fa(waitTime) }}<small>دقیقه</small></div><p>برآورد ساده در سناریوی نمایشی</p></article>
+    </section>
+
+    <div class="analysis-grid">
+      <section class="panel heatmap-panel" aria-labelledby="heatmap-title">
+        <div class="panel-heading"><div><h2 id="heatmap-title">نقشه شلوغی هفته</h2><p>هر خانه یک ساعت است؛ برای دیدن جزئیات روی آن بزنید.</p></div><span class="panel-tag">{{ department.label }}</span></div>
+        <div class="heatmap-scroll">
+          <div class="heatmap">
+            <div class="heatmap-row hour-labels"><span class="day-label">روز / ساعت</span><span *ngFor="let hour of hours">{{ fa(hour) }}</span></div>
+            <div class="heatmap-row" *ngFor="let day of days; let d = index" [class.selected-row]="selectedDay === d">
+              <button type="button" class="day-label day-button" [attr.aria-pressed]="selectedDay === d" (click)="select(d, selectedHour)">{{ day.name }}</button>
+              <button type="button" *ngFor="let count of day.counts; let h = index" class="heat-cell" [ngClass]="level(count)" [class.selected]="selectedDay === d && selectedHour === h" [attr.aria-label]="cellLabel(d, h)" [attr.aria-pressed]="selectedDay === d && selectedHour === h" [attr.title]="cellLabel(d, h)" (click)="select(d, h)">{{ fa(count) }}</button>
+            </div>
+          </div>
+        </div>
+        <div class="heatmap-footer"><div class="legend"><span>خلوت</span><i class="quiet"></i><i class="medium"></i><i class="busy"></i><i class="very-busy"></i><span>شلوغ</span></div><span>اعداد: تعداد نوبت در هر ساعت</span></div>
+        <div class="selected-slot" aria-live="polite"><div><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i><strong>{{ activeDay.name }}، {{ timeRange(selectedHour) }}</strong></div><span>{{ fa(selectedCount) }} از {{ fa(capacity) }} نوبت <b>{{ fa(selectedOccupancy) }}٪ اشغال</b></span></div>
+      </section>
+
+      <aside class="ai-panel" aria-labelledby="ai-title">
+        <div class="ai-heading"><span class="ai-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span><div><h2 id="ai-title">دستیار تحلیل نوبت</h2><span>پاسخ‌های نمونه AI</span></div><span class="ai-pill">DEMO</span></div>
+        <p class="ai-intro">از الگوی نوبت‌ها چه می‌فهمیم؟</p>
+        <div class="question-options"><button *ngFor="let item of questions" type="button" [class.active]="question === item.value" [attr.aria-pressed]="question === item.value" (click)="question = item.value">{{ item.label }}</button></div>
+        <div class="ai-answer" aria-live="polite"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><p>{{ answer }}</p><span>بر پایه سناریوی انتخاب‌شده</span></div>
+        <div class="ai-takeaway"><i class="fa-regular fa-lightbulb" aria-hidden="true"></i><p>قبل از افزایش ظرفیت، نوبت‌های منعطف را به ساعت‌های خلوت‌تر هدایت کنید.</p></div>
+      </aside>
+    </div>
+
+    <div class="detail-grid">
+      <section class="panel hourly-panel" aria-labelledby="hourly-title">
+        <div class="panel-heading"><div><h2 id="hourly-title">ریتم مراجعه در {{ activeDay.name }}</h2><p>{{ fa(activeDay.total) }} نوبت در روز انتخاب‌شده</p></div><span class="chart-key"><i></i> تعداد نوبت</span></div>
+        <div class="bar-chart" role="group" [attr.aria-label]="'نمودار ساعتی ' + activeDay.name">
+          <button type="button" class="bar-column" *ngFor="let count of activeDay.counts; let h = index" [class.active]="selectedHour === h" [attr.aria-label]="cellLabel(selectedDay, h)" (click)="select(selectedDay, h)"><span class="bar-track"><span class="bar" [style.height.%]="occupancy(count)"><span>{{ fa(count) }}</span></span></span><span class="bar-label">{{ fa(hours[h]) }}</span></button>
+        </div>
+        <p class="chart-caption">ساعت روز <span>ظرفیت هر ساعت: {{ fa(capacity) }} نوبت</span></p>
+      </section>
+
+      <section class="panel quiet-panel" aria-labelledby="quiet-title">
+        <div class="panel-heading"><div><h2 id="quiet-title">زمان‌های پیشنهادی مراجعه</h2><p>سه بازه با تراکم کمتر در این سناریو</p></div><i class="fa-regular fa-clock" aria-hidden="true"></i></div>
+        <button type="button" class="quiet-option" *ngFor="let slot of quietOptions" (click)="selectSuggestion(slot)"><span class="slot-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span class="slot-info"><strong>{{ dayNames[slot.day] }}</strong><span>{{ timeRange(slot.hour) }}</span></span><span class="occupancy-tag">{{ fa(slot.occupancy) }}٪ پُر</span><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      </section>
+    </div>
+
+    <section class="recommendations" aria-labelledby="recommendations-title">
+      <div class="section-heading"><h2 id="recommendations-title">پیشنهادهای عملی برای برنامه‌ریزی</h2><span>نمونه پیشنهادهای دستیار</span></div>
+      <div class="recommendation-grid">
+        <article class="recommendation"><span class="rec-icon purple"><i class="fa-solid fa-people-group" aria-hidden="true"></i></span><span class="priority">مدیریت اوج مراجعه</span><h3>برای ساعت شلوغ آماده باشید</h3><p>{{ dayNames[peak.day] }}، ساعت {{ timeRange(peak.hour) }} ظرفیت به {{ fa(peak.occupancy) }}٪ می‌رسد. پوشش پذیرش این بازه را بازبینی کنید.</p><button type="button" (click)="selectSuggestion(peak)">بررسی بازه شلوغ <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button></article>
+        <article class="recommendation"><span class="rec-icon green"><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i></span><span class="priority">توزیع متعادل نوبت</span><h3>از ساعت‌های خلوت استفاده کنید</h3><p>برای مراجعه‌های منعطف، بازه {{ dayNames[quiet.day] }}، {{ timeRange(quiet.hour) }} را پیشنهاد دهید؛ {{ fa(capacity - quiet.count) }} جای خالی دارد.</p><button type="button" (click)="selectSuggestion(quiet)">دیدن فرصت خالی <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button></article>
+        <article class="recommendation"><span class="rec-icon amber"><i class="fa-regular fa-bell" aria-hidden="true"></i></span><span class="priority">آمادگی مراجعان</span><h3>یادآوری پیش از نوبت را جدی بگیرید</h3><p>در ساعت‌های پرتراکم، یادآوری زمان حضور و مدارک لازم می‌تواند به نظم مراجعه‌ها کمک کند. این پیشنهاد برای بررسی است.</p><button type="button" (click)="question = 'action'; status = 'پیشنهاد برنامه‌ریزی در بخش دستیار نمایش داده شد.'">دیدن جمع‌بندی دستیار <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button></article>
+      </div>
+    </section>
+    <p class="action-status" role="status">{{ status }}</p>
+    <footer class="demo-footer"><span><i class="fa-solid fa-circle-info" aria-hidden="true"></i> این صفحه یک دموی نمایشی است؛ داده‌ها، پیش‌بینی‌ها و پاسخ‌های AI نمونه‌اند.</span><span>DocNet · تحلیل نوبت‌ها</span></footer>
+  </main>
+</div>

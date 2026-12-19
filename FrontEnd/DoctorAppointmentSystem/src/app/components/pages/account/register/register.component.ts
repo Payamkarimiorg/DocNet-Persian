@@ -1,32 +1,19 @@
-import { FaTextPipe } from '../../../../core/pipes/fa-text.pipe';
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { AccountService } from '../../../../core/services/account.service'
-import { Governorate } from '../../../../core/enums/governorate.enum';
-import { environment } from '../../../../core/environments/environment';
-import { RecaptchaDirective } from '../../../../core/directives/recaptcha.directive';
-import { ValidDate } from '../../../../core/validators/ValidDate';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { log } from 'console';
+import { Component } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
+import { FaTextPipe } from '../../../../core/pipes/fa-text.pipe';
+import { AccountService } from '../../../../core/services/account.service';
+import { Governorate } from '../../../../core/enums/governorate.enum';
+import { Register } from '../../../../core/interfaces/register';
+import { ValidDate } from '../../../../core/validators/ValidDate';
 
-
-import { Register } from "../../../../core/interfaces/register";
-import Swal from 'sweetalert2';
 @Component({
   selector: 'app-register',
   standalone: true,
   providers: [AccountService],
-  imports: [FaTextPipe,
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    RouterLink
-  ],
-
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, FaTextPipe],
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.css']
 })
@@ -37,236 +24,99 @@ export class RegisterComponent {
   showConfirmPassword = false;
   isLoading = false;
   validationErrors: string[] = [];
-  governorates = Governorate;
-  siteKey = environment.recaptcha.siteKey;
+  readonly governorateOptions = Object.entries(Governorate)
+    .filter(([name, value]) => isNaN(Number(name)) && Number(value) > 0)
+    .map(([name, value]) => ({ name, value }));
+  readonly maxBirthDate = new Date(Date.now() - 86400000).toLocaleDateString('en-CA');
+  private readonly accountFields = ['firstName', 'lastName', 'password', 'confirmPassword'];
 
-  recaptchaLanguage = 'en';
-
-  constructor(
-    private fb: FormBuilder,
-    private accountService: AccountService,
-    private router: Router,
-    @Inject(PLATFORM_ID) private platformId: Object
-  ) {
-    this.registerForm = this.fb.group(
-      {
-
-        firstName: [
-          '',
-          [
-            Validators.required,
-            Validators.pattern(/^[a-zA-Z0-9](?:[a-zA-Z0-9_ -]*[a-zA-Z0-9])?$/)
-          ]
-        ],
-        lastName: [
-          '',
-          [
-            Validators.required,
-            Validators.pattern(/^[a-zA-Z0-9](?:[a-zA-Z0-9_ -]*[a-zA-Z0-9])?$/)
-          ]
-        ],
-        password: [
-          '',
-          [
-            Validators.required,
-            Validators.minLength(8),
-            Validators.pattern(/^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)
-          ]
-        ],
-        confirmPassword: ['', Validators.required],
-
-
-        email: [
-          '',
-          [
-            Validators.required,
-            Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.com$/)
-          ]
-        ]
-
-        ,
-        phoneNumber: [
-          '',
-          [
-            Validators.required,
-            Validators.pattern(/^0\d{10}$/)
-          ]
-        ],
-        governorate: ['', Validators.required],
-        dateOfBirth: ['', [Validators.required]]
-        // recaptcha: [null, Validators.required],
-      },
-      { validators: this.passwordMatchValidator }
-    );
+  constructor(private fb: FormBuilder, private accountService: AccountService) {
+    const namePattern = /^[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}_ \u200c-]*[\p{L}\p{M}\p{N}])?$/u;
+    this.registerForm = this.fb.group({
+      firstName: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(namePattern)]],
+      lastName: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(namePattern)]],
+      password: ['', [Validators.required, Validators.minLength(8),
+        Validators.pattern(/^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)]],
+      confirmPassword: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      phoneNumber: ['', [Validators.required, Validators.pattern(/^0[0-9]{10}$/)]],
+      governorate: ['', [Validators.required, Validators.min(1), Validators.max(27)]],
+      dateOfBirth: ['', [Validators.required, ValidDate()]]
+    }, { validators: this.passwordMatchValidator });
   }
 
+  passwordMatchValidator(form: AbstractControl) {
+    return form.get('password')?.value === form.get('confirmPassword')?.value ? null : { mismatch: true };
+  }
 
-  passwordMatchValidator(form: FormGroup) {
-    return form.get('password')?.value === form.get('confirmPassword')?.value
-      ? null
-      : { mismatch: true };
+  hasError(field: string, error: string): boolean {
+    const control = this.registerForm.get(field);
+    return !!control?.touched && control.hasError(error);
+  }
+
+  get passwordsMismatch(): boolean {
+    return !!this.registerForm.get('confirmPassword')?.touched && this.registerForm.hasError('mismatch');
+  }
+
+  private trimNames(): void {
+    for (const field of ['firstName', 'lastName']) {
+      const control = this.registerForm.get(field)!;
+      control.setValue(String(control.value).trim());
+    }
   }
 
   nextStep(): void {
-    const step1Controls = [
-      'firstName',
-      'lastName',
-      'password',
-      'confirmPassword',
-    ];
-    step1Controls.forEach((control) => {
-      this.registerForm.get(control)?.markAsTouched();
-    });
-
-    if (
-      this.registerForm.get('password')?.value !==
-      this.registerForm.get('confirmPassword')?.value
-    ) {
-      this.registerForm.get('confirmPassword')?.setErrors({ mismatch: true });
-      return;
-    }
-
-    if (
-      this.registerForm.get('firstName')?.valid &&
-      this.registerForm.get('lastName')?.valid &&
-      this.registerForm.get('password')?.valid &&
-      this.registerForm.get('confirmPassword')?.valid
-    ) {
+    this.trimNames();
+    this.accountFields.forEach(field => this.registerForm.get(field)?.markAsTouched());
+    if (this.accountFields.every(field => this.registerForm.get(field)?.valid)
+      && !this.registerForm.hasError('mismatch')) {
+      this.validationErrors = [];
       this.currentStep = 2;
     }
   }
 
-  prevStep(): void {
-    this.currentStep = 1;
-  }
+  prevStep(): void { this.currentStep = 1; }
 
   onSubmit(): void {
-    console.log("onSubmit called");
-
-    console.log("Register form submitted", this.registerForm.invalid);
-
-    // Check if the form is valid before proceeding
-
-    if (this.registerForm.invalid) return;
-
+    if (this.isLoading) return;
+    if (this.currentStep === 1) { this.nextStep(); return; }
+    this.trimNames();
+    for (const field of ['email', 'phoneNumber']) {
+      const control = this.registerForm.get(field)!;
+      control.setValue(String(control.value).trim());
+    }
+    this.registerForm.markAllAsTouched();
+    if (this.registerForm.invalid) {
+      if (this.accountFields.some(field => this.registerForm.get(field)?.invalid)
+        || this.registerForm.hasError('mismatch')) this.currentStep = 1;
+      return;
+    }
+    const form = this.registerForm.value;
+    const request: Register = {
+      firstName: form.firstName, lastName: form.lastName, email: form.email,
+      password: form.password, phoneNumber: form.phoneNumber,
+      governorate: Number(form.governorate), birthDate: form.dateOfBirth
+    };
     this.isLoading = true;
     this.validationErrors = [];
-    // const registerData = {
-    const formValue = this.registerForm.value;
-    // const registerData = {
-    //   firstName: formValue.firstName,
-    //   lastName: formValue.lastName,
-    //   email: formValue.email,
-    //   password: formValue.password,
-
-    //   phoneNumber: formValue.phoneNumber,
-    //   governorate: formValue.        ,
-    //   birthDate: formValue.birthDate,
-
-    // };
-    const registerRequest: Register = {
-      firstName: formValue.firstName,
-      lastName: formValue.lastName,
-      email: formValue.email,
-      password: formValue.password,
-      phoneNumber: formValue.phoneNumber,
-      governorate: Number(formValue.governorate),
-
-      birthDate: new Date(formValue.dateOfBirth).toISOString().split('T')[0]
-    };
-
-
-    // const registerData = {
-    //   firstName: formValue.firstName,
-    //   lastName: formValue.lastName,
-    //   email: formValue.email,
-    //   password: formValue.password,
-    //   confirmPassword: formValue.confirmPassword,
-    //   phoneNumber: formValue.phoneNumber,
-    //   governorate: formValue.governorate,
-    //   birthDate: formValue.birthDate,
-    //   // recaptchaToken: formValue.recaptcha,
-    // };
-    /*
-      firstName: string;
-    lastName: string;
-    email: string;
-    governorate: Governorate; // Assuming governorate is represented as a number (e.g., an ID)
-    password: string;
-    phoneNumber?: string; // Optional field for phone number
-    address?: string; // Optional field for address
-    dateOfBirth?: Date;
-    */
-    console.log('Payload to send:', registerRequest);
-    //   this.accountService.register(registerRequest).subscribe({
-    //     next: () => {
-    //       console.log('Registration successful from component');
-    //     },
-    //     error: (error: any) => {
-    //       this.isLoading = false;
-    //       if (Array.isArray(error.error)) {
-    //         this.validationErrors = error.error;
-    //       } else {
-    //         this.validationErrors = [
-    //           error.error || 'Registration failed. Please try again',
-    //         ];
-    //       }
-    //     },
-    //   });
-
-    this.accountService.register(registerRequest).subscribe({
-      next: () => {
-        console.log('Registration successful from component');
-        Swal.fire({
-          icon: 'success',
-          title: "ثبت‌نام موفق بود!",
-          text: "حساب کاربری شما با موفقیت ساخته شد",
-          confirmButtonText: "تأیید",
-          color: "#004085",
-          confirmButtonColor: "#004085",
-        })
-
-      },
-      error: (error) => {
-        this.isLoading = false;
-        const errorMessage = error.error?.Errors ||
-          error.error?.message ||
-          (Array.isArray(error.error) ? error.error.join(', ') :
-            "ثبت‌نام انجام نشد. دوباره تلاش کنید");
-
-        Swal.fire({
-          icon: 'warning',
-          title: "خطای ثبت‌نام",
-          text: errorMessage,
-          confirmButtonText: "تأیید",
-          color: "#004085",
-          confirmButtonColor: "#004085",
-        });
+    this.accountService.register(request).pipe(finalize(() => this.isLoading = false)).subscribe({
+      error: error => {
+        if (error.status === 0) {
+          this.validationErrors = ['ارتباط با سرور برقرار نشد. دوباره تلاش کنید.'];
+          return;
+        }
+        const body = error.error;
+        const errors = body?.Errors ?? body?.errors;
+        const messages = Array.isArray(errors) ? errors
+          : errors && typeof errors === 'object' ? Object.values(errors).flat() : [];
+        this.validationErrors = messages.length ? messages.map(String)
+          : [body?.ErrorMessage || body?.message || 'ثبت‌نام انجام نشد. دوباره تلاش کنید.'];
       }
     });
   }
 
   togglePasswordVisibility(field: 'password' | 'confirmPassword'): void {
-    if (field === 'password') {
-      this.showPassword = !this.showPassword;
-    } else {
-      this.showConfirmPassword = !this.showConfirmPassword;
-    }
+    if (field === 'password') this.showPassword = !this.showPassword;
+    else this.showConfirmPassword = !this.showConfirmPassword;
   }
-
-  // handleRecaptchaResponse(token: string): void {
-  //   this.registerForm.get('recaptcha')?.setValue(token);
-  // }
-
-  // private loadRecaptchaScript(): void {
-  //   if (isPlatformBrowser(this.platformId)) {
-  //     const script = document.createElement('script');
-  //     script.src = `https://www.google.com/recaptcha/api.js?render=${this.siteKey}&hl=${this.recaptchaLanguage}`;
-  //     script.async = true;
-  //     script.defer = true;
-  //     document.body.appendChild(script);
-  //   }
-  // }
-
-
 }

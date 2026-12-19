@@ -1,215 +1,137 @@
-<div class="min-vh-100 position-relative d-flex flex-column justify-content-center align-items-center"
-    style="padding-top: 70px">
-    <div class="register-div rounded-4 shadow-sm d-flex justify-content-center gap-4">
-        <div
-            class="register-welcome px-5 py-3 text-white text-center rounded-4 d-none d-md-flex flex-column justify-content-center align-items-center">
-            <h3>ساخت حساب کاربری</h3>
-            <p class="py-2">در چند گام ساده ثبت‌نام کنید</p>
-            <a routerLink="/login" class="login-register-button text-white rounded-5 px-4 py-3">حساب کاربری دارید؟ وارد شوید</a>
+<main class="register-page">
+  <section class="register-card" aria-labelledby="register-title">
+    <aside class="register-welcome">
+      <div class="welcome-icon" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></div>
+      <h1 id="register-title">ساخت حساب کاربری</h1>
+      <p>برای پیدا کردن پزشک و مدیریت نوبت‌های خود، به داک‌نت بپیوندید.</p>
+      <ol class="register-steps" aria-label="مراحل ثبت‌نام">
+        <li [class.current]="currentStep === 1" [class.complete]="currentStep === 2" [attr.aria-current]="currentStep === 1 ? 'step' : null">
+          <span class="step-number">۱</span><span>اطلاعات حساب کاربری</span>
+        </li>
+        <li [class.current]="currentStep === 2" [attr.aria-current]="currentStep === 2 ? 'step' : null">
+          <span class="step-number">۲</span><span>اطلاعات فردی و تماس</span>
+        </li>
+      </ol>
+      <p class="welcome-login">قبلاً ثبت‌نام کرده‌اید؟ <a routerLink="/login">وارد شوید</a></p>
+    </aside>
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form" novalidate>
+      <div class="form-heading" aria-live="polite">
+        <span class="step-caption">گام {{ currentStep === 1 ? '۱' : '۲' }} از ۲</span>
+        <h2>{{ currentStep === 1 ? 'اطلاعات حساب کاربری' : 'اطلاعات فردی و تماس' }}</h2>
+        <p>{{ currentStep === 1 ? 'نام و رمز عبور خود را وارد کنید.' : 'اطلاعات تماس خود را برای تکمیل ثبت‌نام وارد کنید.' }}</p>
+      </div>
+      <div *ngIf="validationErrors.length" class="validation-summary" role="alert">
+        <p *ngFor="let error of validationErrors">{{ error | faText }}</p>
+      </div>
+      <div *ngIf="currentStep === 1" id="register-step-1" class="form-step">
+        <div class="form-grid">
+          <div class="register-field">
+            <label for="firstName">نام <span aria-hidden="true">*</span></label>
+            <input formControlName="firstName" id="firstName" autocomplete="given-name" placeholder="نام شما"
+              [attr.aria-invalid]="registerForm.get('firstName')?.touched && registerForm.get('firstName')?.invalid" aria-describedby="firstName-error" required />
+            <div class="field-error" id="firstName-error" aria-live="polite">
+              <span *ngIf="hasError('firstName', 'required')">نام را وارد کنید.</span>
+              <span *ngIf="hasError('firstName', 'pattern')">نام را با حروف فارسی یا انگلیسی وارد کنید.</span>
+              <span *ngIf="hasError('firstName', 'maxlength')">نام باید حداکثر ۱۰۰ نویسه باشد.</span>
+            </div>
+          </div>
+          <div class="register-field">
+            <label for="lastName">نام خانوادگی <span aria-hidden="true">*</span></label>
+            <input formControlName="lastName" id="lastName" autocomplete="family-name" placeholder="نام خانوادگی شما"
+              [attr.aria-invalid]="registerForm.get('lastName')?.touched && registerForm.get('lastName')?.invalid" aria-describedby="lastName-error" required />
+            <div class="field-error" id="lastName-error" aria-live="polite">
+              <span *ngIf="hasError('lastName', 'required')">نام خانوادگی را وارد کنید.</span>
+              <span *ngIf="hasError('lastName', 'pattern')">نام خانوادگی را با حروف فارسی یا انگلیسی وارد کنید.</span>
+              <span *ngIf="hasError('lastName', 'maxlength')">نام خانوادگی باید حداکثر ۱۰۰ نویسه باشد.</span>
+            </div>
+          </div>
+          <div class="register-field">
+            <label for="password">رمز عبور <span aria-hidden="true">*</span></label>
+            <div class="password-input">
+              <input formControlName="password" id="password" [type]="showPassword ? 'text' : 'password'" autocomplete="new-password" dir="ltr"
+                aria-describedby="password-help password-error" [attr.aria-invalid]="registerForm.get('password')?.touched && registerForm.get('password')?.invalid" required />
+              <button type="button" class="password-toggle" (click)="togglePasswordVisibility('password')"
+                [attr.aria-label]="showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'" [attr.aria-pressed]="showPassword">
+                <i class="fa-solid" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword" aria-hidden="true"></i>
+              </button>
+            </div>
+            <small id="password-help" class="field-hint">حداقل ۸ نویسه؛ شامل حرف بزرگ انگلیسی، عدد و یکی از نشانه‌های <bdi dir="ltr">&#64; $ ! % * ? &amp;</bdi></small>
+            <div class="field-error" id="password-error" aria-live="polite">
+              <span *ngIf="hasError('password', 'required')">رمز عبور را وارد کنید.</span>
+              <span *ngIf="hasError('password', 'minlength')">رمز عبور باید حداقل ۸ نویسه باشد.</span>
+              <span *ngIf="hasError('password', 'pattern') && !hasError('password', 'minlength')">رمز عبور باید مطابق راهنمای بالا باشد.</span>
+            </div>
+          </div>
+          <div class="register-field">
+            <label for="confirmPassword">تکرار رمز عبور <span aria-hidden="true">*</span></label>
+            <div class="password-input">
+              <input formControlName="confirmPassword" id="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'" autocomplete="new-password" dir="ltr"
+                aria-describedby="confirmPassword-error" [attr.aria-invalid]="passwordsMismatch || hasError('confirmPassword', 'required')" required />
+              <button type="button" class="password-toggle" (click)="togglePasswordVisibility('confirmPassword')"
+                [attr.aria-label]="showConfirmPassword ? 'پنهان کردن تکرار رمز عبور' : 'نمایش تکرار رمز عبور'" [attr.aria-pressed]="showConfirmPassword">
+                <i class="fa-solid" [class.fa-eye]="!showConfirmPassword" [class.fa-eye-slash]="showConfirmPassword" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="field-error" id="confirmPassword-error" aria-live="polite">
+              <span *ngIf="hasError('confirmPassword', 'required')">رمز عبور را دوباره وارد کنید.</span>
+              <span *ngIf="passwordsMismatch && !hasError('confirmPassword', 'required')">رمزهای عبور یکسان نیستند.</span>
+            </div>
+          </div>
         </div>
-
-        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form px-5 py-4 d-flex">
-            
-            <div *ngIf="currentStep === 1" id="register-step-1"
-                class="d-flex form-container py-1 w-100 flex-column justify-content-around gap-3">
-                <div>
-                    
-                    <h4>اطلاعات حساب کاربری</h4>
-                    <div *ngIf="validationErrors.length" class="validation-summary text-danger">
-                        <div *ngFor="let error of validationErrors">{{ (error) | faText }}</div>
-                    </div>
-                </div>
-
-                <div class="register-input-group d-flex flex-column justify-content-between gap-4">
-                    <div class="row">
-                        <div class="col-md-6 col-sm-12">
-                            <label for="firstName" class="my-1 SP-primaryText ">نام</label>
-                            <span class="text-danger"> *</span>
-                            <input formControlName="firstName" id="firstName" class="login-form-input rounded-1" />
-                            <div *ngIf="registerForm.get('firstName')?.errors && registerForm.get('firstName')?.touched"
-                                class="text-danger">
-                                <div *ngIf="registerForm.get('firstName')?.hasError('required')">نام الزامی است
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-sm-12">
-                            <label for="lastName" class="my-1 SP-primaryText">نام خانوادگی</label>
-                            <span class="text-danger"> *</span>
-                            <input formControlName="lastName" id="lastName" class="login-form-input rounded-1" />
-                            <div *ngIf="registerForm.get('lastName')?.errors && registerForm.get('lastName')?.touched"
-                                class="text-danger">
-                                <div *ngIf="registerForm.get('lastName')?.hasError('required')">نام خانوادگی الزامی است
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 col-sm-12">
-                            <label for="password" class="form-label SP-primaryText">رمز عبور</label>
-                            <span class="text-danger"> *</span>
-                            <div class="input-group">
-                                <input formControlName="password" id="password" class="login-pass form-control"
-                                    [type]="showPassword ? 'text' : 'password'">
-                                <button type="button" class="btn SP-toggle-password"
-                                    (click)="togglePasswordVisibility('password')">
-                                    <i class="fa-solid" [class.fa-eye]="!showPassword"
-                                        [class.fa-eye-slash]="showPassword"></i>
-                                </button>
-                            </div>
-                            <div *ngIf="registerForm.get('password')?.errors && registerForm.get('password')?.touched"
-                                class="text-danger">
-                                <div *ngIf="registerForm.get('password')?.hasError('required')">رمز عبور الزامی است
-                                </div>
-                                <div *ngIf="registerForm.get('password')?.hasError('minlength')">رمز عبور باید حداقل ۸ نویسه داشته باشد</div>
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-sm-12">
-                            <label for="confirmPassword" class="form-label SP-primaryText">تکرار رمز عبور</label>
-                            <span class="text-danger"> *</span>
-                            <div class="input-group">
-                                <input formControlName="confirmPassword" id="confirmPassword"
-                                    class="login-pass form-control" [type]="showConfirmPassword ? 'text' : 'password'">
-                                <button type="button" class="btn SP-toggle-password"
-                                    (click)="togglePasswordVisibility('confirmPassword')">
-                                    <i class="fa-solid" [class.fa-eye]="!showConfirmPassword"
-                                        [class.fa-eye-slash]="showConfirmPassword"></i>
-                                </button>
-                            </div>
-                            <div *ngIf="registerForm.get('confirmPassword')?.errors && registerForm.get('confirmPassword')?.touched"
-                                class="text-danger">
-                                <div *ngIf="registerForm.get('confirmPassword')?.hasError('required')">رمز عبور را تکرار کنید</div>
-                                <div *ngIf="registerForm.get('confirmPassword')?.hasError('mismatch')">رمزهای عبور یکسان نیستند</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <button type="button" (click)="nextStep()" class="btn login-submit w-25 align-self-end" [disabled]="!registerForm.get('firstName')?.valid || 
-                             !registerForm.get('lastName')?.valid || 
-                             !registerForm.get('password')?.valid || 
-                             registerForm.hasError('mismatch')">
-                    بعدی
-                </button>
+        <div class="form-actions">
+          <button type="submit" class="primary-button">بعدی <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div *ngIf="currentStep === 2" id="register-step-2" class="form-step">
+        <div class="form-grid">
+          <div class="register-field">
+            <label for="email">ایمیل <span aria-hidden="true">*</span></label>
+            <input formControlName="email" id="email" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" aria-describedby="email-error"
+              [attr.aria-invalid]="registerForm.get('email')?.touched && registerForm.get('email')?.invalid" required />
+            <div class="field-error" id="email-error" aria-live="polite">
+              <span *ngIf="hasError('email', 'required')">ایمیل را وارد کنید.</span>
+              <span *ngIf="hasError('email', 'email')">یک نشانی ایمیل معتبر وارد کنید.</span>
             </div>
-
-            <div *ngIf="currentStep === 2" id="register-step-2"
-                class="d-flex form-container py-1 w-100 flex-column justify-content-around gap-3">
-                <div>
-                    <h4>اطلاعات فردی و تماس</h4>
-                    <div *ngIf="validationErrors.length" class="validation-summary text-danger">
-                        <div *ngFor="let error of validationErrors">{{ (error) | faText }}</div>
-                    </div>
-                </div>
-
-                <div class="register-input-group d-flex flex-column justify-content-between gap-4">
-                    <div class="row">
-                        <div class="col-md-6 col-sm-12">
-                            <label for="email" class="my-1">ایمیل</label>
-                            <span class="text-danger"> *</span>
-                            <input formControlName="email" id="email" class="login-form-input rounded-1" />
-                            <div *ngIf="registerForm.get('email')?.errors && registerForm.get('email')?.touched" class="text-danger">
-                                <div *ngIf="registerForm.get('email')?.hasError('required')">ایمیل الزامی است</div>
-                                <div *ngIf="registerForm.get('email')?.hasError('pattern')">قالب ایمیل نامعتبر است؛ باید با ‎.com پایان یابد</div>
-                              </div>
-                              
-                            
-                        </div>
-                        <div class="col-md-6 col-sm-12">
-                            <label for="phoneNumber" class="my-1">شماره تلفن</label>
-                            <span class="text-danger"> *</span>
-                            <input formControlName="phoneNumber" id="phoneNumber" class="login-form-input rounded-1" />
-                        
-                            <div *ngIf="registerForm.get('phoneNumber')?.errors && registerForm.get('phoneNumber')?.touched"
-                                class="text-danger">
-                     
-                                <div *ngIf="registerForm.get('phoneNumber')?.hasError('required')">شماره تلفن الزامی است</div>
-                        
-                         
-                                <div *ngIf="registerForm.get('phoneNumber')?.hasError('pattern')">قالب شماره تلفن نامعتبر است</div>
-                            </div>
-                        </div>
-                        
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 col-sm-12">
-                            <label for="governorate" class="my-1">استان</label>
-                            <span class="text-danger"> *</span>
-                            <!-- <input type="text" formControlName="governorate" placeholder="Governorate" /> -->
-                           <!-- <select formControlName="governorate" id="governorate" class="form-select">
-                                <option value="">Select Governorate</option>
-                                <option *ngFor="let item of governorates" [value]="item[1]">{{ item[0] }}</option>                   </select>
-                        
-                                 -->
-                                 <select formControlName="governorate" id="governorate" class="form-select">
-                                    <option [value]="0">همه</option>
-                                    <option [value]="1">قاهره</option>
-                                    <option [value]="2">اسکندریه</option>
-                                    <option [value]="3">جیزه</option>
-                                    <option [value]="4">دقهلیه</option>
-                                    <option [value]="5">دریای سرخ</option>
-                                    <option [value]="6">بحیره</option>
-                                    <option [value]="7">فیوم</option>
-                                    <option [value]="8">غربیه</option>
-                                    <option [value]="9">اسماعیلیه</option>
-                                    <option [value]="10">منوفیه</option>
-                                    <option [value]="11">منیا</option>
-                                    <option [value]="12">قلیوبیه</option>
-                                    <option [value]="13">وادی جدید</option>
-                                    <option [value]="14">سوئز</option>
-                                    <option [value]="15">اسوان</option>
-                                    <option [value]="16">اسیوط</option>
-                                    <option [value]="17">بنی‌سویف</option>
-                                    <option [value]="18">پورت‌سعید</option>
-                                    <option [value]="19">دمیاط</option>
-                                    <option [value]="20">شرقیه</option>
-                                    <option [value]="21">سینای جنوبی</option>
-                                    <option [value]="22">کفرالشیخ</option>
-                                    <option [value]="23">مطروح</option>
-                                    <option [value]="24">اقصر</option>
-                                    <option [value]="25">قنا</option>
-                                    <option [value]="26">سینای شمالی</option>
-                                    <option [value]="27">سوهاج</option>
-                                                     </select>
-                            <div *ngIf="registerForm.get('governorate')?.errors && registerForm.get('governorate')?.touched"
-                                class="text-danger">
-                                <div *ngIf="registerForm.get('governorate')?.hasError('required')">استان الزامی است</div>
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-sm-12">
-                            <label for="dateOfBirth" class="my-1">تاریخ تولد</label>
-                            <span class="text-danger"> *</span>
-
-                            <input formControlName="dateOfBirth" type="date"  id="dateOfBirth" class="login-form-input rounded-1" type="date" />
-
-                            <div *ngIf="registerForm.get('dateOfBirth')?.errors && registerForm.get('dateOfBirth')?.touched" class="text-danger">
-                                <div *ngIf="registerForm.get('dateOfBirth')?.hasError('required')">
-                                    تاریخ تولد الزامی است
-                                </div>
-                                <div *ngIf="registerForm.get('dateOfBirth')?.hasError('validDate')">
-                                    {{ registerForm.get('dateOfBirth')?.errors?.['validDate'] }}
-                                </div>
-                            </div>
-                        </div>
-                          
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-between align-items-center">
-                    <button type="button" (click)="prevStep()" class="btn login-submit w-25">قبلی</button>
-                    <button type="submit" class="btn register-submit"
-                    
-                        >
-                        <span *ngIf="!isLoading">ثبت‌نام</span>
-                        <span *ngIf="isLoading">در حال ثبت‌نام…</span>   </button>
-                </div>
+          </div>
+          <div class="register-field">
+            <label for="phoneNumber">شماره تلفن <span aria-hidden="true">*</span></label>
+            <input formControlName="phoneNumber" id="phoneNumber" type="tel" autocomplete="tel" dir="ltr" inputmode="tel" placeholder="09123456789"
+              aria-describedby="phoneNumber-error" [attr.aria-invalid]="registerForm.get('phoneNumber')?.touched && registerForm.get('phoneNumber')?.invalid" required />
+            <div class="field-error" id="phoneNumber-error" aria-live="polite">
+              <span *ngIf="hasError('phoneNumber', 'required')">شماره تلفن را وارد کنید.</span>
+              <span *ngIf="hasError('phoneNumber', 'pattern')">شماره تلفن باید ۱۱ رقم باشد و با صفر شروع شود.</span>
             </div>
-        </form>
-
-        <p class="login-register-sm d-block d-md-none text-center">
-            حساب کاربری دارید؟
-            <a routerLink="/login" > وارد شوید</a>
-        </p>
-    </div>
-    </div>
+          </div>
+          <div class="register-field">
+            <label for="governorate">استان <span aria-hidden="true">*</span></label>
+            <select formControlName="governorate" id="governorate" aria-describedby="governorate-error"
+              [attr.aria-invalid]="registerForm.get('governorate')?.touched && registerForm.get('governorate')?.invalid" required>
+              <option value="" disabled>استان را انتخاب کنید</option>
+              <option *ngFor="let option of governorateOptions" [value]="option.value">{{ option.name | faText }}</option>
+            </select>
+            <div class="field-error" id="governorate-error" aria-live="polite">
+              <span *ngIf="registerForm.get('governorate')?.touched && registerForm.get('governorate')?.invalid">استان را انتخاب کنید.</span>
+            </div>
+          </div>
+          <div class="register-field">
+            <label for="dateOfBirth">تاریخ تولد (میلادی) <span aria-hidden="true">*</span></label>
+            <input formControlName="dateOfBirth" id="dateOfBirth" type="date" autocomplete="bday" dir="ltr" [max]="maxBirthDate"
+              aria-describedby="dateOfBirth-error" [attr.aria-invalid]="registerForm.get('dateOfBirth')?.touched && registerForm.get('dateOfBirth')?.invalid" required />
+            <div class="field-error" id="dateOfBirth-error" aria-live="polite">
+              <span *ngIf="hasError('dateOfBirth', 'required')">تاریخ تولد را وارد کنید.</span>
+              <span *ngIf="hasError('dateOfBirth', 'validDate')">{{ registerForm.get('dateOfBirth')?.errors?.['validDate'] }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="secondary-button" (click)="prevStep()" [disabled]="isLoading">قبلی</button>
+          <button type="submit" class="primary-button" [disabled]="isLoading">
+            <span *ngIf="isLoading" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            {{ isLoading ? 'در حال ثبت‌نام…' : 'ساخت حساب کاربری' }}
+          </button>
+        </div>
+      </div>
+      <p class="mobile-login">قبلاً ثبت‌نام کرده‌اید؟ <a routerLink="/login">وارد شوید</a></p>
+    </form>
+  </section>
+</main>

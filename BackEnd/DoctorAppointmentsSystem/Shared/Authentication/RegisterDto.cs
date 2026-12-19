@@ -12,11 +12,16 @@ namespace Shared.Authentication
 {
     public record RegisterDto
     {
+        public const string NamePattern = @"^[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}_ \u200c-]*[\p{L}\p{M}\p{N}])?$";
         [Display(Name = "First Name")]
-        [RegularExpression("^[a-zA-Z0-9](?:[a-zA-Z0-9_ -]*[a-zA-Z0-9])?$", ErrorMessage = "Invalid Name Format")]
+        [Required]
+        [StringLength(100)]
+        [RegularExpression(NamePattern, ErrorMessage = "نام را با حروف فارسی یا انگلیسی وارد کنید.")]
         public string FirstName { get; set; }
         [Display(Name = "Last Name")]
-        [RegularExpression("^[a-zA-Z0-9](?:[a-zA-Z0-9_ -]*[a-zA-Z0-9])?$", ErrorMessage = "Invalid Name Format")]
+        [Required]
+        [StringLength(100)]
+        [RegularExpression(NamePattern, ErrorMessage = "نام خانوادگی را با حروف فارسی یا انگلیسی وارد کنید.")]
         public string LastName { get; set; }
         [DataType(DataType.Password)]
         [Required(ErrorMessage = "Password is required.")]

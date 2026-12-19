@@ -20,6 +20,11 @@ import { AdminDashboardComponent } from './components/pages/Dashboard/admin-dash
 import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
+  {
+    path: 'ai-analytics',
+    loadComponent: () => import('./components/pages/ai-analytics/ai-analytics.component').then(m => m.AiAnalyticsComponent),
+    title: 'تحلیل هوشمند نوبت‌ها | داک‌نت'
+  },
   // blank
   {
     path: '',

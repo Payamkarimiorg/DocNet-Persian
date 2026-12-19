@@ -11,13 +11,12 @@
     </div>
     }
     <button class="navbar-toggler" type="button" (click)="toggleNavbar()" aria-controls="navbarNav"
-      aria-expanded="false" aria-label="باز و بسته کردن منو" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-      aria-controls="navbarNav">
+      [attr.aria-expanded]="!isCollapsed" aria-label="باز و بسته کردن منو">
       <span class="navbar-toggler-icon"></span>
     </button>
 
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav gap-md-5 m-auto">
+    <div class="collapse navbar-collapse" [class.show]="!isCollapsed" id="navbarNav" (click)="closeNavbar($event)">
+      <ul class="navbar-nav m-auto">
         <li class="nav-item">
           <a class="nav-link" routerLink="/home" routerLinkActive="active"
             [routerLinkActiveOptions]="{ exact: true }">خانه</a>
@@ -33,16 +32,16 @@
           <a class="nav-link" routerLink="/contact" routerLinkActive="active">تماس با ما</a>
         </li>
       </ul>
-      <ul class="navbar-nav gap-md-2">
+      <ul class="navbar-nav auth-links">
         @if (!dataService.isAuthenticated() && this.isBrowser) {
         <li class="nav-item my-check">
-          <a class="nav-link" routerLink="/login">ورود</a>
+          <a class="nav-link" routerLink="/login" routerLinkActive="active">ورود</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link my-check" routerLink="/register">ثبت‌نام</a>
+          <a class="nav-link my-check" routerLink="/register" routerLinkActive="active">ثبت‌نام</a>
         </li>
         <li class="nav-item my-check">
-          <a class="nav-link text-nowrap my-check" routerLink="/doctor-register">ثبت‌نام پزشک</a>
+          <a class="nav-link text-nowrap my-check" routerLink="/doctor-register" routerLinkActive="active">ثبت‌نام پزشک</a>
         </li>
         }
         @else if(dataService.UserRole() == "admin") {

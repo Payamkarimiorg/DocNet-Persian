@@ -95,12 +95,6 @@ body {
 }
 
 /* Persian typography and bidirectional layout */
-html[dir="rtl"] #MainNav .nav-link { white-space: nowrap; }
-@media (min-width: 992px) {
-  html[dir="rtl"] #MainNav li.nav-item { width: auto; overflow: visible; }
-  html[dir="rtl"] #MainNav .navbar-nav { gap: 1.25rem !important; }
-  html[dir="rtl"] #MainNav .nav-link { font-size: 1rem; }
-}
 html[dir="rtl"] button.fab { font-family: "Font Awesome 6 Brands"; font-weight: 400; }
 html[dir="rtl"] button.fas, html[dir="rtl"] button.fa-solid { font-family: "Font Awesome 6 Free"; font-weight: 900; }
 :root { --mat-sys-body-large-font: Tahoma; --mat-sys-body-medium-font: Tahoma; --mat-sys-title-large-font: Tahoma; }

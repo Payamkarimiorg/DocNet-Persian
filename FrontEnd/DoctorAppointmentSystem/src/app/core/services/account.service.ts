@@ -155,7 +155,6 @@ registerDoctor(doctorData: FormData): Observable<any> {
 
  
   register(request: Register): Observable<any> {
-    console.log('Payload:', request);
   
     return this.http.post<any>(`${this.apiUrl}/register`, request).pipe(
       tap(() => {
@@ -163,7 +162,6 @@ registerDoctor(doctorData: FormData): Observable<any> {
         this.router.navigate(['/need-to-confirm']);
       }),
       catchError((error) => {
-        console.error('Error during registration:', error);
         throw error; 
       })
     );

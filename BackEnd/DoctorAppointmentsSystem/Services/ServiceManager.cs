@@ -75,7 +75,7 @@ namespace Services
 
             _paymentService = new Lazy<IPaymentService>(() => new PaymentService(configuration, userManager, this));
 
-            _emailService = new Lazy<IEmailService>(() => new EmailService(configuration));
+            _emailService = new Lazy<IEmailService>(() => new EmailService(configuration, environment));
 
             _environment = environment;
             _uploadService = new Lazy<IUploadService>(() => new UploadService(_environment));

@@ -92,6 +92,8 @@ namespace DoctorAppointmentsSystem.Web
             {
                 op.SignIn.RequireConfirmedEmail = true;
                 op.User.RequireUniqueEmail = true;
+                // UserName contains the validated display names, including Unicode and spaces.
+                op.User.AllowedUserNameCharacters = string.Empty;
                 op.Password.RequireLowercase = false;
                 op.Password.RequireNonAlphanumeric = false;
                 op.Password.RequireLowercase = false;

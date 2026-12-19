@@ -56,6 +56,10 @@ export class NavbarComponent {
     }
   }
 
+  closeNavbar(event: MouseEvent): void {
+    if ((event.target as Element).closest('a')) this.isCollapsed = true;
+  }
+
   logout(): void {
     this.authService.logout();
     this.router.navigate(['/']);

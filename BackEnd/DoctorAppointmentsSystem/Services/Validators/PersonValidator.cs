@@ -8,25 +8,26 @@ namespace Services.Validators
         public PersonValidator()
         {
             RuleFor(p => p.FirstName)
-                .NotEmpty()
-                .Matches(@"^[a-zA-Z]+$")
-                .MaximumLength(50)
-                .WithMessage("First Name must be less than 50 characters and contain only letters");
+                .Cascade(CascadeMode.Stop)
+                .NotEmpty().WithMessage("نام را وارد کنید.")
+                .Matches(Shared.Authentication.RegisterDto.NamePattern).WithMessage("نام را با حروف فارسی یا انگلیسی وارد کنید.")
+                .MaximumLength(100).WithMessage("نام باید حداکثر ۱۰۰ نویسه باشد.");
 
             RuleFor(p => p.LastName)
-                .NotEmpty()
-                .Matches(@"^[a-zA-Z]+$")
-                .MaximumLength(50)
-                .WithMessage("Last Name must be less than 50 characters and contain only letters");
+                .Cascade(CascadeMode.Stop)
+                .NotEmpty().WithMessage("نام خانوادگی را وارد کنید.")
+                .Matches(Shared.Authentication.RegisterDto.NamePattern).WithMessage("نام خانوادگی را با حروف فارسی یا انگلیسی وارد کنید.")
+                .MaximumLength(100).WithMessage("نام خانوادگی باید حداکثر ۱۰۰ نویسه باشد.");
 
             RuleFor(p => p.Email)
                 .NotEmpty()
-                .Matches(@"^[a-zA-Z0-9.]+@[a-zA-Z0-9]+\.com$")
-                .WithMessage("Invalid email address format");
+                .EmailAddress()
+                .WithMessage("یک نشانی ایمیل معتبر وارد کنید.");
 
             RuleFor(p => p.BirthDate)
                 .NotEmpty()
-                .Must(d => DateTime.Now.Year - d.Year >= 10);
+                .Must(d => DateTime.Now.Year - d.Year >= 10)
+                .WithMessage("برای ثبت‌نام باید دست‌کم ۱۰ سال داشته باشید.");
 
             RuleFor(p => p.PhoneNumber)
                 .NotEmpty()
